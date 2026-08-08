@@ -2,6 +2,7 @@ import * as React from 'react';
 import { useTheme } from '@mui/material/styles';
 import { Button } from '../prism';
 import { RefinementQuestions } from './RefinementQuestions';
+import { StacksVetter } from './StacksVetter';
 import { useCurate, useRespondToStep } from './hooks';
 import type { CurationResult } from '../../types/interest';
 
@@ -52,6 +53,25 @@ export const AcquisitionsPipeline: React.FC<Props> = ({ interestId, token }) => 
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      {active && (
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, paddingTop: 8 }}>
+          <StacksVetter width={280} />
+          <div
+            role="status"
+            aria-live="polite"
+            style={{
+              fontFamily: tokens.typography.mono,
+              fontSize: 12,
+              letterSpacing: '0.16em',
+              textTransform: 'uppercase',
+              color: tokens.color.text.secondary,
+            }}
+          >
+            Vetting the stacks…
+          </div>
+        </div>
+      )}
+
       <div style={{ display: 'flex', gap: 12, alignItems: 'stretch' }}>
         {STAGES.map((stage, i) => (
           <React.Fragment key={stage}>
