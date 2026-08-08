@@ -138,7 +138,7 @@ interface AuthProviderProps {
 // provider, so we reach it via a dynamic import of its module instance — a static
 // import would form a cycle (App → AppShell → useAuth → AuthProvider). replace:true
 // keeps the Auth0 callback URL (?code&state) out of history.
-async function onRedirectCallback(appState?: { returnTo?: string }): Promise<void> {
+export async function onRedirectCallback(appState?: { returnTo?: string }): Promise<void> {
   const { router } = await import('../App');
   void router.navigate(safeReturnTo(appState?.returnTo), { replace: true });
 }
