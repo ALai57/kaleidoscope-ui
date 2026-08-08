@@ -3,7 +3,7 @@ import { styled, useTheme } from '@mui/material/styles';
 import type { Timeline, TimelinePhase } from '../../../types/recipe';
 import { effectiveDuration, phaseLabelRepeatsComponent } from '../../../utils/cookTimeline';
 import { alpha } from '../../../theme/alpha';
-import { PX_PER_MIN, RULER_H, ROW_H, ROW_GAP, GUTTER } from './constants';
+import { PX_PER_MIN, RULER_H, ROW_H, ROW_GAP, GUTTER, ON_LANE_INK } from './constants';
 
 const Scroller = styled('div')({ overflowX: 'auto', overflowY: 'hidden' });
 const Canvas = styled('div')({ position: 'relative' });
@@ -16,7 +16,7 @@ const Tick = styled('div')<{ major?: boolean }>(({ theme, major }) => ({
   borderLeft: `1px solid ${major ? theme.tokens.color.border.strong : theme.tokens.color.border.subtle}`,
 }));
 const TickLabel = styled('span')(({ theme }) => ({
-  position: 'absolute', top: 9, left: 7, fontFamily: theme.tokens.typography.mono, fontSize: 10.5,
+  position: 'absolute', top: 9, left: 7, fontFamily: theme.tokens.typography.mono, fontSize: 11, fontWeight: 500,
   color: theme.tokens.color.text.disabled, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums',
 }));
 
@@ -28,7 +28,7 @@ const LaneLabel = styled('div')(({ theme }) => ({
   position: 'sticky', left: 0, zIndex: 5, width: GUTTER, height: '100%',
   display: 'flex', alignItems: 'center', gap: 8, padding: '0 12px 0 22px', overflow: 'hidden',
   background: `linear-gradient(90deg, ${theme.tokens.color.surface.raised} 82%, transparent)`,
-  fontFamily: theme.tokens.typography.mono, fontSize: 11.5, fontWeight: 600,
+  fontFamily: theme.tokens.typography.mono, fontSize: 12, fontWeight: 600,
 }));
 const LaneName = styled('span')({ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' });
 const Swatch = styled('span')<{ c: string }>(({ c }) => ({ width: 9, height: 9, borderRadius: 2, background: c, flex: 'none' }));
@@ -38,7 +38,7 @@ const Bar = styled('button')<{ kind: 'active' | 'passive'; selected: boolean; c:
   ({ theme, kind, selected, c }) => ({
     position: 'absolute', top: 7, height: ROW_H - 14, borderRadius: 5,
     display: 'flex', alignItems: 'center', gap: 7, padding: '0 10px', overflow: 'hidden',
-    cursor: 'pointer', fontFamily: theme.tokens.typography.mono, fontSize: 11.5, fontWeight: 600,
+    cursor: 'pointer', fontFamily: theme.tokens.typography.mono, fontSize: 11, fontWeight: 600,
     transition: `transform .25s ${theme.tokens.motion.easing.springSettle}, box-shadow .25s`,
     outline: selected ? `2px solid ${theme.tokens.color.brand.primary}` : '2px solid transparent',
     outlineOffset: 2,
@@ -46,8 +46,7 @@ const Bar = styled('button')<{ kind: 'active' | 'passive'; selected: boolean; c:
       ? {
           background: c,
           border: 'none',
-          // eslint-disable-next-line no-restricted-syntax -- fixed on-color for text over an accent fill (varies per lane, not a theme surface)
-          color: '#08121a',
+          color: ON_LANE_INK,
         }
       : {
           background: 'transparent', border: `1.5px dashed ${c}`, color: c,

@@ -12,3 +12,12 @@ export const ROW_GAP = 5;
  *  bars get the horizontal space (timeline-first redesign) and the short
  *  component names in 12px mono don't out-shout the bars they label. */
 export const GUTTER = 100;
+
+/**
+ * Fixed ink for text sitting on a solid lane-color bar fill. The lane color
+ * varies per section (not a theme surface), so this is a single dark on-color
+ * that stays legible across every categorical hue rather than a mode-reactive
+ * token. Centralized here so the Gantt has one source of truth.
+ */
+// eslint-disable-next-line no-restricted-syntax -- fixed on-color over an accent fill, not a theme surface
+export const ON_LANE_INK = '#08121a';

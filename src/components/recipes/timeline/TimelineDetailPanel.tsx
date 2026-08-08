@@ -48,11 +48,11 @@ const Panel = styled('div')(({ theme }) => {
 const Col = styled('div')({ display: 'flex', flexDirection: 'column', minWidth: 0 });
 const ColTitle = styled('h3')(({ theme }) => ({
   margin: '0 0 10px',
-  fontSize: 12,
+  fontSize: 11,
   fontWeight: 600,
-  letterSpacing: '.2em',
+  letterSpacing: '.14em',
   textTransform: 'uppercase',
-  color: theme.tokens.color.brand.primary,
+  color: theme.tokens.color.text.secondary,
 }));
 
 const Hint = styled('p')(({ theme }) => ({
@@ -98,19 +98,24 @@ const GroupHead = styled('div')({
   gap: 8,
   flexWrap: 'wrap',
 });
+// Phase name is prose (a heading) — the sans voice, not the panel's mono.
 const Name = styled('span')(({ theme }) => ({
-  fontSize: 14,
-  fontWeight: 600,
+  fontFamily: theme.tokens.typography.fontFamily,
+  fontSize: 15,
+  fontWeight: 650,
+  letterSpacing: '-0.004em',
   color: theme.tokens.color.text.primary,
 }));
 const Meta = styled('small')(({ theme }) => ({
   fontSize: 11,
+  fontWeight: 500,
   color: theme.tokens.color.text.secondary,
   fontVariantNumeric: 'tabular-nums',
 }));
 const KindPill = styled('span')(({ theme }) => ({
-  fontSize: 9.5,
-  letterSpacing: '.1em',
+  fontSize: 11,
+  fontWeight: 600,
+  letterSpacing: '.14em',
   textTransform: 'uppercase',
   padding: '1px 7px',
   borderRadius: 999,
@@ -126,7 +131,10 @@ const StepList = styled('ol')({
   flexDirection: 'column',
   gap: 4,
 });
+// Step body is prose you read while cooking — sans, matching the mobile schedule
+// (they used to diverge: mono/15px here vs sans/13px on mobile).
 const StepItem = styled('li')(({ theme }) => ({
+  fontFamily: theme.tokens.typography.fontFamily,
   fontSize: 15,
   lineHeight: 1.6,
   color: theme.tokens.color.text.primary,

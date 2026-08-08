@@ -24,15 +24,16 @@ const Mini = styled('div')(({ theme }) => ({
 }));
 const MiniCap = styled('div')(({ theme }) => ({
   fontFamily: theme.tokens.typography.mono,
-  fontSize: 9.5,
-  letterSpacing: '.18em',
+  fontSize: 11,
+  fontWeight: 600,
+  letterSpacing: '.14em',
   textTransform: 'uppercase',
   color: theme.tokens.color.text.disabled,
   margin: '0 0 10px',
   display: 'flex',
   justifyContent: 'space-between',
   gap: 12,
-  '& b': { color: theme.tokens.color.brand.primary, fontWeight: 400 },
+  '& b': { color: theme.tokens.color.brand.primary, fontWeight: 700, fontVariantNumeric: 'tabular-nums' },
 }));
 const MiniLane = styled('button', { shouldForwardProp: (p) => p !== 'dim' })<{ dim: boolean }>(
   ({ theme, dim }) => ({
@@ -78,7 +79,7 @@ const MiniAxis = styled('div')(({ theme }) => ({
   justifyContent: 'space-between',
   margin: '8px 0 0 17px',
   fontFamily: theme.tokens.typography.mono,
-  fontSize: 9,
+  fontSize: 11,
   color: theme.tokens.color.text.disabled,
 }));
 
@@ -89,6 +90,7 @@ const SecChip = styled('button', { shouldForwardProp: (p) => p !== 'selected' })
 }>(({ theme, selected }) => ({
   fontFamily: theme.tokens.typography.mono,
   fontSize: 11,
+  fontWeight: 600,
   letterSpacing: '.03em',
   color: selected ? theme.tokens.color.text.primary : theme.tokens.color.text.secondary,
   background: selected ? theme.tokens.color.surface.sunken : 'transparent',
@@ -127,8 +129,9 @@ const IngToggle = styled('button', { shouldForwardProp: (p) => p !== 'open' })<{
     cursor: 'pointer',
     color: open ? theme.tokens.color.text.primary : theme.tokens.color.text.secondary,
     fontFamily: theme.tokens.typography.mono,
-    fontSize: 10,
-    letterSpacing: '.16em',
+    fontSize: 11,
+    fontWeight: 600,
+    letterSpacing: '.14em',
     textTransform: 'uppercase',
     '&:focus-visible': { outline: `2px solid ${theme.tokens.color.brand.primary}`, outlineOffset: -2 },
   })
@@ -155,6 +158,7 @@ const IngGroupHead = styled('div')(({ theme }) => ({
   padding: '8px 0 4px',
   fontFamily: theme.tokens.typography.mono,
   fontSize: 11,
+  fontWeight: 600,
   letterSpacing: '.02em',
   color: theme.tokens.color.text.primary,
 }));
@@ -170,10 +174,11 @@ const Clock = styled('div')(({ theme }) => ({
   width: 46,
   textAlign: 'right',
   fontFamily: theme.tokens.typography.mono,
-  fontSize: 11,
+  fontSize: 12,
+  fontWeight: 600,
   color: theme.tokens.color.text.secondary,
   fontVariantNumeric: 'tabular-nums',
-  '& small': { display: 'block', color: theme.tokens.color.text.disabled, fontSize: 9.5 },
+  '& small': { display: 'block', color: theme.tokens.color.text.disabled, fontSize: 11, fontWeight: 400 },
 }));
 const Rail = styled('span', { shouldForwardProp: (p) => p !== 'c' })<{ c: string }>(({ c }) => ({
   position: 'absolute',
@@ -226,14 +231,17 @@ const SButton = styled('button')(({ theme }) => ({
   '&:focus-visible': { outline: `2px solid ${theme.tokens.color.brand.primary}`, outlineOffset: -2 },
 }));
 const STitle = styled('div')({ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 });
+// Phase label is prose (a heading) — sans, matching the desktop panel.
 const SLabel = styled('span')(({ theme }) => ({
-  fontFamily: theme.tokens.typography.mono,
-  fontSize: 13.5,
-  fontWeight: 600,
+  fontFamily: theme.tokens.typography.fontFamily,
+  fontSize: 15,
+  fontWeight: 650,
+  letterSpacing: '-0.004em',
 }));
 const SComp = styled('span')(({ theme }) => ({
   fontFamily: theme.tokens.typography.mono,
-  fontSize: 10.5,
+  fontSize: 11,
+  fontWeight: 500,
   color: theme.tokens.color.text.secondary,
   letterSpacing: '.04em',
 }));
@@ -246,8 +254,9 @@ const SMeta = styled('div')({
 });
 const KindPill = styled('span')(({ theme }) => ({
   fontFamily: theme.tokens.typography.mono,
-  fontSize: 9.5,
-  letterSpacing: '.1em',
+  fontSize: 11,
+  fontWeight: 600,
+  letterSpacing: '.14em',
   textTransform: 'uppercase',
   padding: '1px 7px',
   borderRadius: theme.tokens.radius.pill,
@@ -257,8 +266,9 @@ const KindPill = styled('span')(({ theme }) => ({
 const Expand = styled('div')({ padding: '0 14px 14px' });
 const ExpandHead = styled('h4')(({ theme }) => ({
   fontFamily: theme.tokens.typography.mono,
-  fontSize: 10,
-  letterSpacing: '.16em',
+  fontSize: 11,
+  fontWeight: 600,
+  letterSpacing: '.14em',
   textTransform: 'uppercase',
   color: theme.tokens.color.text.disabled,
   margin: '4px 0 8px',
@@ -272,7 +282,8 @@ const StepList = styled('ol')({
 });
 const StepItem = styled('li')(({ theme }) => ({
   fontFamily: theme.tokens.typography.fontFamily,
-  fontSize: 13,
+  fontSize: 15,
+  lineHeight: 1.6,
   color: theme.tokens.color.text.primary,
 }));
 
