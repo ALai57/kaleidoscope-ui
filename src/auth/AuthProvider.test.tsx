@@ -3,15 +3,29 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, act, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
-import { AuthProvider, AuthContext } from './AuthProvider';
+import { AuthProvider, AuthContext, safeReturnTo } from './AuthProvider';
 import type { AuthContextValue } from './AuthProvider';
 
 const mockLoginWithRedirect = vi.fn();
 const mockLogout = vi.fn();
 const mockGetAccessTokenSilently = vi.fn();
+const mockRouterNavigate = vi.fn();
+
+// Capture the onRedirectCallback the provider wires into Auth0Provider so we can
+// drive the post-login return-navigation directly.
+let mockOnRedirectCallback: ((appState?: { returnTo?: string }) => void) | undefined;
 
 vi.mock('@auth0/auth0-react', () => ({
-  Auth0Provider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  Auth0Provider: ({
+    children,
+    onRedirectCallback,
+  }: {
+    children: React.ReactNode;
+    onRedirectCallback?: (appState?: { returnTo?: string }) => void;
+  }) => {
+    mockOnRedirectCallback = onRedirectCallback;
+    return <>{children}</>;
+  },
   useAuth0: () => ({
     isAuthenticated: mockIsAuthenticated,
     isLoading: false,
@@ -20,6 +34,13 @@ vi.mock('@auth0/auth0-react', () => ({
     logout: mockLogout,
     getAccessTokenSilently: mockGetAccessTokenSilently,
   }),
+}));
+
+// The provider reaches the data router via a dynamic import to avoid a module
+// cycle (App → AppShell → useAuth → AuthProvider). Mock it so we can assert nav.
+vi.mock('../App', () => ({
+  default: () => null,
+  router: { navigate: mockRouterNavigate },
 }));
 
 let mockIsAuthenticated = false;
@@ -54,6 +75,35 @@ const TestConsumer: React.FC = () => {
     </div>
   );
 };
+
+describe('safeReturnTo', () => {
+  it('accepts a relative path with query and hash', () => {
+    expect(safeReturnTo('/library?tab=stacks#top')).toBe('/library?tab=stacks#top');
+  });
+
+  it('accepts the root path', () => {
+    expect(safeReturnTo('/')).toBe('/');
+  });
+
+  it('rejects protocol-relative URLs', () => {
+    expect(safeReturnTo('//evil.com')).toBe('/');
+  });
+
+  it('rejects absolute URLs', () => {
+    expect(safeReturnTo('https://evil.com/phish')).toBe('/');
+  });
+
+  it('rejects paths that do not start with a slash', () => {
+    expect(safeReturnTo('library')).toBe('/');
+  });
+
+  it('rejects empty and non-string values', () => {
+    expect(safeReturnTo('')).toBe('/');
+    expect(safeReturnTo(undefined)).toBe('/');
+    expect(safeReturnTo(null)).toBe('/');
+    expect(safeReturnTo(42)).toBe('/');
+  });
+});
 
 describe('AuthProvider', () => {
   beforeEach(() => {
@@ -123,6 +173,33 @@ describe('AuthProvider', () => {
     });
 
     expect(mockLogout).toHaveBeenCalledOnce();
+  });
+
+  it('navigates back to the originating page after the login redirect', async () => {
+    renderWithProviders(<TestConsumer />);
+
+    expect(mockOnRedirectCallback).toBeTypeOf('function');
+    await act(async () => {
+      mockOnRedirectCallback?.({ returnTo: '/library?tab=stacks#top' });
+    });
+
+    await waitFor(() => {
+      expect(mockRouterNavigate).toHaveBeenCalledWith('/library?tab=stacks#top', {
+        replace: true,
+      });
+    });
+  });
+
+  it('falls back to the homepage when the return target is unsafe', async () => {
+    renderWithProviders(<TestConsumer />);
+
+    await act(async () => {
+      mockOnRedirectCallback?.({ returnTo: '//evil.com' });
+    });
+
+    await waitFor(() => {
+      expect(mockRouterNavigate).toHaveBeenCalledWith('/', { replace: true });
+    });
   });
 
   // Regression: on the redirect back from login, isAuthenticated flips true before

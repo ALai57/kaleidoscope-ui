@@ -26,6 +26,15 @@ export interface AuthContextValue {
 
 export const AuthContext = createContext<AuthContextValue | null>(null);
 
+// The post-login return target round-trips through the Auth0 transaction, so treat
+// it as untrusted. Accept only same-origin relative paths (a single leading slash,
+// not "//" which is protocol-relative → external); otherwise fall back to "/".
+export function safeReturnTo(value: unknown): string {
+  if (typeof value !== 'string') return '/';
+  if (!value.startsWith('/') || value.startsWith('//')) return '/';
+  return value;
+}
+
 function buildUserProfile(user: Record<string, unknown>): AuthUserProfile {
   const profile: AuthUserProfile = {};
   if (typeof user['given_name'] === 'string') profile.firstName = user['given_name'];
@@ -102,7 +111,9 @@ const AuthContextBridge: React.FC<AuthContextBridgeProps> = ({ children }) => {
 
   const login = useCallback(() => {
     loginWithRedirect({
-      appState: { returnTo: window.location.pathname },
+      appState: {
+        returnTo: window.location.pathname + window.location.search + window.location.hash,
+      },
     });
   }, [loginWithRedirect]);
 
@@ -122,6 +133,16 @@ interface AuthProviderProps {
   children: React.ReactNode;
 }
 
+// After Auth0 redirects back, return the user to the page they logged in from
+// (stashed in appState.returnTo by login()). The data router lives below this
+// provider, so we reach it via a dynamic import of its module instance — a static
+// import would form a cycle (App → AppShell → useAuth → AuthProvider). replace:true
+// keeps the Auth0 callback URL (?code&state) out of history.
+async function onRedirectCallback(appState?: { returnTo?: string }): Promise<void> {
+  const { router } = await import('../App');
+  void router.navigate(safeReturnTo(appState?.returnTo), { replace: true });
+}
+
 export const AuthProvider: React.FC<AuthProviderProps> = ({ authConfig, children }) => {
   return (
     <Auth0Provider
@@ -131,6 +152,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ authConfig, children
         redirect_uri: window.location.origin,
         audience: authConfig.audience,
       }}
+      onRedirectCallback={onRedirectCallback}
     >
       <AuthContextBridge>{children}</AuthContextBridge>
     </Auth0Provider>

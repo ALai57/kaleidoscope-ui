@@ -35,7 +35,7 @@ const ArchivePage = React.lazy(() =>
   import('./pages/ArticlePage').then((m) => ({ default: m.ArchiveView }))
 );
 
-const router = createBrowserRouter([
+export const router = createBrowserRouter([
   {
     errorElement: <ErrorPage />,
     element: <Outlet />,
