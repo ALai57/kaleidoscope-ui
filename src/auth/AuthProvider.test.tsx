@@ -14,16 +14,25 @@ const mockRouterNavigate = vi.fn();
 // Capture the onRedirectCallback the provider wires into Auth0Provider so we can
 // drive the post-login return-navigation directly.
 let mockOnRedirectCallback: ((appState?: { returnTo?: string }) => void) | undefined;
+// Capture the persistence-related props so a regression that drops them (which
+// would bring back the "log in every visit" behavior) fails here.
+let mockAuth0Props: { useRefreshTokens?: boolean | undefined; cacheLocation?: string | undefined } =
+  {};
 
 vi.mock('@auth0/auth0-react', () => ({
   Auth0Provider: ({
     children,
     onRedirectCallback,
+    useRefreshTokens,
+    cacheLocation,
   }: {
     children: React.ReactNode;
     onRedirectCallback?: (appState?: { returnTo?: string }) => void;
+    useRefreshTokens?: boolean;
+    cacheLocation?: string;
   }) => {
     mockOnRedirectCallback = onRedirectCallback;
+    mockAuth0Props = { useRefreshTokens, cacheLocation };
     return <>{children}</>;
   },
   useAuth0: () => ({
@@ -111,6 +120,15 @@ describe('AuthProvider', () => {
     mockIsAuthenticated = false;
     mockUser = undefined;
     mockGetAccessTokenSilently.mockResolvedValue('test-token');
+  });
+
+  it('configures Auth0 to persist the session across restarts', () => {
+    renderWithProviders(<TestConsumer />);
+
+    // Refresh tokens + localStorage keep the user logged in without re-prompting
+    // and without relying on the third-party Auth0 session cookie.
+    expect(mockAuth0Props.useRefreshTokens).toBe(true);
+    expect(mockAuth0Props.cacheLocation).toBe('localstorage');
   });
 
   it('starts as unauthenticated when Auth0 reports not authenticated', () => {

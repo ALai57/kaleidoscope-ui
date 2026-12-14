@@ -152,6 +152,20 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ authConfig, children
         redirect_uri: window.location.origin,
         audience: authConfig.audience,
       }}
+      // Keep the user logged in across refreshes, new tabs, and browser restarts
+      // instead of re-prompting every visit. The SDK defaults (cacheLocation:
+      // 'memory' + iframe silent auth) lose the session on reload and depend on the
+      // Auth0 session *cookie* — a third-party cookie that Safari ITP and Chrome
+      // block, which is what forces the repeated logins. Refresh tokens recover the
+      // session via a direct /oauth/token call (no iframe, no third-party cookie),
+      // and localStorage persists that refresh token across restarts.
+      //
+      // The session *length* (target: 2 weeks) is NOT set here — it is governed by
+      // the Auth0 application's Refresh Token Expiration (absolute/inactivity) and
+      // the backend's token lifetime. These flags only enable persistence; set the
+      // 14-day window in the Auth0 tenant settings.
+      useRefreshTokens={true}
+      cacheLocation="localstorage"
       onRedirectCallback={onRedirectCallback}
     >
       <AuthContextBridge>{children}</AuthContextBridge>
